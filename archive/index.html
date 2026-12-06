@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>Архів</title>
+<style>
+  :root { --bg: #f6f5f2; --text: #1d1d1f; --muted: #6b6b70; --line: #e2e0da; --accent: #2f5fd0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141416; --text: #ececf0; --muted: #9a9aa3; --line: #2e2e34; --accent: #8aa8ff; }
+  }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 480px; margin: 18vh auto 0; padding: 0 16px; }
+  h1 { font-size: 1.3rem; margin: 0 0 8px; }
+  p { color: var(--muted); margin: 0 0 14px; }
+  a.btn { display: block; padding: 12px 14px; margin: 8px 0; border: 1px solid var(--line); border-radius: 10px;
+    color: var(--text); text-decoration: none; }
+  a.btn:hover { border-color: var(--accent); }
+  a.btn small { display: block; color: var(--muted); }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Архів</h1>
+  <p id="wait">Відкриваю…</p>
+  <div id="manual" class="hide">
+    <p>Сторінка відкривається лише вдома або з увімкненим Tailscale.</p>
+    <a class="btn" href="https://archive.taras.kyiv.ua/">Через Tailscale<small>archive.taras.kyiv.ua</small></a>
+    <a class="btn" href="https://archive-home.taras.kyiv.ua/">Вдома, без Tailscale<small>archive-home.taras.kyiv.ua</small></a>
+  </div>
+  <noscript><style>#wait { display: none; } #manual { display: block; }</style></noscript>
+</main>
+<script>
+// Пробуємо обидві адреси картинкою-пробою: завантажиться лише та, що досяжна з цієї мережі.
+// Перша, що відповіла, — туди й переходимо. За 4 с жодної — показуємо кнопки.
+(function () {
+  var hosts = ['https://archive.taras.kyiv.ua', 'https://archive-home.taras.kyiv.ua'];
+  var done = false;
+  function go(h) {
+    if (done) return;
+    done = true;
+    var path = location.hash.length > 1 ? location.hash.slice(1) : '/';
+    if (path.charAt(0) !== '/' || path.charAt(1) === '/') path = '/';
+    location.replace(h + path);
+  }
+  hosts.forEach(function (h) {
+    var img = new Image();
+    img.onload = function () { go(h); };
+    img.src = h + '/__probe.svg?t=' + Date.now();
+  });
+  setTimeout(function () {
+    if (done) return;
+    document.getElementById('wait').className = 'hide';
+    document.getElementById('manual').className = '';
+  }, 4000);
+})();
+</script>
+</body>
+</html>
